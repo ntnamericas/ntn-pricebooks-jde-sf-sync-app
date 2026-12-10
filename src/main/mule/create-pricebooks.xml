@@ -1,18 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <mule
+	xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:outlook365="http://www.mulesoft.org/schema/mule/outlook365"
 	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
 	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
 	xmlns:batch="http://www.mulesoft.org/schema/mule/batch"
 	xmlns:http="http://www.mulesoft.org/schema/mule/http"
 	xmlns="http://www.mulesoft.org/schema/mule/core"
-	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
 http://www.mulesoft.org/schema/mule/batch http://www.mulesoft.org/schema/mule/batch/current/mule-batch.xsd
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
-http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/outlook365 http://www.mulesoft.org/schema/mule/outlook365/current/mule-outlook365.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<os:object-store name="ObjectStore_Config-outlook" doc:name="Object store" doc:id="dcda7fc2-e2cb-4fc0-9d7d-fa6b5c3502f4" />
+	<outlook365:outlook365-config name="Outlook365_Outlook365_Config" doc:name="Outlook365 Outlook365 Config" doc:id="30eafef1-57aa-4e99-9dac-5e0626ec5013" >
+		<outlook365:oauth-client-credentials-connection baseUrl="${outlook.BaseURL}" >
+			<outlook365:oauth-client-credentials clientId="${secure::outlook.client_id}" clientSecret="${secure::outlook.client_secret}" tokenUrl="${outlook.tokenURL}" scopes="${outlook.scopes}" />
+			<outlook365:oauth-store-config objectStore="ObjectStore_Config-outlook" />
+		</outlook365:oauth-client-credentials-connection>
+	</outlook365:outlook365-config>
 	<sub-flow name="create-pricebook-apiFlow"
 		doc:id="5686b2e0-06ee-44be-ad8e-6ce519522879">
 		<ee:transform doc:name="Transform Message"
@@ -167,6 +176,41 @@ var filtered = payload filter ((item) -> !(item.exceptionPayload == null and ite
   }]]></ee:set-payload>
 				</ee:message>
 			</ee:transform>
+		<outlook365:send-mail doc:name="Send mail" doc:id="0e3d376e-ebc1-49ab-841c-08d370576ae6" config-ref="Outlook365_Outlook365_Config" userId="${outlook.user}">
+			<outlook365:message ><![CDATA[#[%dw 2.0
+output application/json
+import toBase64 from dw::core::Binaries
+var rawArray = if (payload is Array) payload else [payload]
+var filtered = rawArray filter ((item) -> !(item.exceptionPayload == null and item.payload == [null]))
+---
+{
+   "message": {
+       "subject": "*** E-mail Notification: " ++ p('app.env') ++ " *** Pricebook Creation Report for : " ++ p('app.name'),
+       "body": {
+           "contentType": "HTML",
+           "content": "<html><body><div class=\"total\"><div class=\"header\"><h2>Status Update from Mulesoft</h2></div><div class=\"content\"><p>Hi,</p><p>Greetings!!!</p><p>Pricebook Creation Flow Completed. Please check the logs.</p></div><div><table width=\"40%\" border=\"1\" cellspacing=\"0\"><tr><th>Mulesoft Transaction Id</th><td>" ++ (vars.correlationId default correlationId default "N/A") ++ "</td></tr><tr><th>Response Message</th><td>Pricebook Creation Flow Completed. Please check the logs</td></tr><tr><th>Invalid Pricebook Requests</th><td>" ++ (write(vars.invalidPayload default [], "application/json")) ++ "</td></tr><tr><th>Total Filtered Records</th><td>" ++ (sizeOf(filtered) as String) ++ "</td></tr></table></div></div></body></html>"
+       },
+       "toRecipients": (p('smtp.to') splitBy ",") map (addr) -> {
+           "emailAddress": {
+               "address": trim(addr)
+           }
+       },
+       "attachments": [
+           {
+               "@odata.type": "#microsoft.graph.fileAttachment",
+               "name": "PricebookCreationResponse.json",
+               "contentType": "application/json",
+               "contentBytes": toBase64(write({
+                   "MulesoftTransactionId": (vars.correlationId default correlationId default "N/A"),
+                   "ResponseMessage": "Pricebook Creation Flow Completed. Please check the logs",
+                   "InvalidPricebookRequests": (vars.invalidPayload default []),
+                   "FilteredRecords": filtered
+               }, "application/json") as Binary)
+           }
+       ]
+   }
+}]]]></outlook365:message>
+		</outlook365:send-mail>
 		<logger level="INFO" doc:name="Logger" doc:id="02231ddc-52fc-4ecb-8c3f-b29a52acf6ca" message="#[payload]" />
 
 	

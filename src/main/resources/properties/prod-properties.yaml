@@ -22,4 +22,4 @@ http:
 smtp:
   host: "smtp.office365.com"
   port: "25"  
-  to: "ntnmule@prowesssoft.com,noreply@ntnusa.com"
+  to: "ntnmule@prowesssoft.com,noreply@ntnusa.com,simran.modi@prowesssoft.com"
