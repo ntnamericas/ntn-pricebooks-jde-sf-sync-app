@@ -1,0 +1,69 @@
+#Common properties
+common:
+  errors:
+    error-code-400: "BAD_REQUEST"
+    error-code-404: "NOT_FOUND"
+    error-code-405: "METHOD_NOT_ALLOWED"
+    error-code-406: "NOT_ACCEPTABLE"
+    error-code-415: "UNSUPPORTED_MEDIA_TYPE"
+    error-code-500: "INTERNAL_SERVER_ERROR"
+    error-code-501: "NOT_IMPLEMENTED"
+    
+#untilsuccessful
+untilSuccess:
+  retries: "2"
+  timeInterval: "3000"    
+
+#Logger category
+log.level: "INFO"
+log.category: "TRACKING"
+
+#Source and Target Names
+  
+ 
+
+#DB query timeout Details
+query:
+  timeout: "10"
+  timeoutUnit: "MINUTES" 
+  fetchRows: "300"
+
+db:
+  reconnection-frequency : "50000"
+  reconnection-attempts : "5"
+  
+scheduler:
+  frequency: "30"
+  startDelay: "0"
+
+salesforce:
+  object: "PricebookEntry"
+  externalId: "JDE_AddressNumber__c"
+  reconnection-frequency : "50000"
+  reconnection-attempts : "5"
+  
+http:
+  host: "0.0.0.0"
+  port: "8081"
+  timeout: "30000"
+  url: "/pricebooks"
+  basePath: "/api/*"
+  reconnectionFrequency: "3000"
+  reconnectionAttempts: "5"
+  retryCount: "5"
+  retryFrequency: "3000"
+  ResponseTimeout: "90000000"
+  
+pricebooks:
+  initialState : "started"
+
+outlook:
+  BaseURL: 'https://graph.microsoft.com/v1.0'  
+  tokenURL: 'https://login.microsoftonline.com/9180b8ab-ddaa-4d73-b2aa-fbf527b822c0/oauth2/v2.0/token'
+  scopes: 'https://graph.microsoft.com/.default'
+  user: 'donotreply@ntnusa.com'
+
+objectstore:
+  maxEntry: '1'
+  ttl: '3300'
+  expInterval: '3599'
