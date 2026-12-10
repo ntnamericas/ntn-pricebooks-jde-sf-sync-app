@@ -9,6 +9,8 @@ sf:
   password: "![2YNZt1lm+MRm7qkhAuEumw==]"
   consumerKey: "![EcXBTeWMMaVCEEi9WUaGSqE09nvQOCXB8A0KkGVWkyZOBaY1+m0B7te3JSWrKUPCfd9wxS9PIB5P3AFn9zrs5pg815nBHF0V3G8dltx78IhdjTzU31pnEA==]"
   consumerSecret: "![/R6rU6BCBm6HSsMJWPKTSd97S0VwGuQdqnnCRpYHdgJfJ7hb/Va5860uD6lVzmQ/95UtFnynjLulyE8DlNQGAyDIjV/aQhK2]"
+  oauth.consumerKey: "![EcXBTeWMMaVCEEi9WUaGSqE09nvQOCXBNsj2DmbRC/AbhwEmbaAz3adwVpRuDlDO0jwtiD6dMvGVpYdaa9Cyo7Qfxk5QS3bTuZ1PoOd4gwzvcgdtzAicLg==]"
+  oauth.consumerSecret: "![rXBTZHgAEezsVvgpeAsgc0dmxqgxyklP69vBR26Cne4032Y66u2ERVqf2IpGsXOCOL8Gv+Bbj55/CHp2Gd7HgWDyOo2xLuhO]"
  
 smtp:
   user: "![hRt1ri9KnH7VngaJcayGZ0D8arLBERHy1f3i+Ca4XPI=]"

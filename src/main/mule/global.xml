@@ -31,17 +31,12 @@ http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/
 	<salesforce:sfdc-config name="Salesforce_Config"
 		doc:name="Salesforce Config"
 		doc:id="40b7db49-8cdf-433f-839c-dcd8c78e28e5">
-		<salesforce:oauth-user-pass-connection
-			consumerKey="${secure::sf.consumerKey}"
-			consumerSecret="${secure::sf.consumerSecret}"
-			username="${sf.username}" password="${secure::sf.password}"
-			securityToken="${secure::sf.securityToken}"
-			tokenEndpoint="${sf.tokenEndpoint}">
-			<reconnection failsDeployment="true">
-				<reconnect-forever />
-			</reconnection>
-		</salesforce:oauth-user-pass-connection>
-	</salesforce:sfdc-config>
+		<salesforce:oauth-client-credentials-connection >
+			<salesforce:oauth-client-credentials clientId="${secure::sf.oauth.consumerKey}" clientSecret="${secure::sf.oauth.consumerSecret}" tokenUrl="${sf.tokenEndpoint}"/>
+			<salesforce:oauth-store-config objectStore="ObjectStore-SFOauth" />
+		</salesforce:oauth-client-credentials-connection>
+	
+</salesforce:sfdc-config>
 	<configuration-properties
 		doc:name="Configuration properties"
 		doc:id="21402cc1-df9c-4937-a67e-bb647c24b04b"
@@ -102,5 +97,13 @@ http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/
 		
 </db:oracle-connection>
 	</db:config>
+	<os:object-store name="ObjectStore-SFOauth" doc:name="Object store" doc:id="d2bdb8de-a7ce-48c3-bd3d-208f18f7b5c5" config-ref="ObjectStore_SFAuth" />
+	<os:config name="ObjectStore_SFAuth" doc:name="ObjectStore Config" doc:id="926eff2a-de7b-48a8-afe2-06563440510a" >
+		<os:connection >
+			<reconnection >
+				<reconnect-forever blocking="false" />
+			</reconnection>
+		</os:connection>
+	</os:config>
 
 </mule>
