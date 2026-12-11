@@ -7,6 +7,8 @@ sf:
   authURL: "https://login.salesforce.com/services/Soap/u/56.0"
   username: "mulesoftintegration@ntnusa.com"
   tokenEndpoint: "https://ntnconnect.my.salesforce.com/services/oauth2/token"
+  oauth.grant_type: "client_credentials"
+  oauth.scopes: "api, refresh_token, offline_access, client_credentials"
   
 db:
   host: "129.147.16.38"
