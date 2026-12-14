@@ -67,3 +67,8 @@ objectstore:
   maxEntry: '1'
   ttl: '3300'
   expInterval: '3599'
+
+smtp:
+  host: "smtp.office365.com"
+  port: "25"  
+  to: "donotreply@ntnusa.com,ntnmule@prowesssoft.com,simran.modi@prowesssoft.com"
