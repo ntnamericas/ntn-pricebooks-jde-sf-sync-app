@@ -15,13 +15,20 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
 http://www.mulesoft.org/schema/mule/outlook365 http://www.mulesoft.org/schema/mule/outlook365/current/mule-outlook365.xsd
 http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
-	<os:object-store name="ObjectStore_Config-outlook" doc:name="Object store" doc:id="dcda7fc2-e2cb-4fc0-9d7d-fa6b5c3502f4" />
+	<os:object-store name="ObjectStore_Config-outlook" doc:name="Object store" doc:id="dcda7fc2-e2cb-4fc0-9d7d-fa6b5c3502f4" maxEntries="${objectstore.maxEntry}" entryTtl="${objectstore.ttl}" expirationInterval="${objectstore.expInterval}" config-ref="ObjectStore_Config1"/>
 	<outlook365:outlook365-config name="Outlook365_Outlook365_Config" doc:name="Outlook365 Outlook365 Config" doc:id="30eafef1-57aa-4e99-9dac-5e0626ec5013" >
 		<outlook365:oauth-client-credentials-connection baseUrl="${outlook.BaseURL}" >
 			<outlook365:oauth-client-credentials clientId="${secure::outlook.client_id}" clientSecret="${secure::outlook.client_secret}" tokenUrl="${outlook.tokenURL}" scopes="${outlook.scopes}" />
 			<outlook365:oauth-store-config objectStore="ObjectStore_Config-outlook" />
 		</outlook365:oauth-client-credentials-connection>
 	</outlook365:outlook365-config>
+	<os:config name="ObjectStore_Config1" doc:name="ObjectStore Config" doc:id="87af6a8b-e9f0-4108-a5ab-38500442fe57" >
+		<os:connection >
+			<reconnection >
+				<reconnect />
+			</reconnection>
+		</os:connection>
+	</os:config>
 	<sub-flow name="create-pricebook-apiFlow"
 		doc:id="5686b2e0-06ee-44be-ad8e-6ce519522879">
 		<ee:transform doc:name="Transform Message"
